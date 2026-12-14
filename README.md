@@ -83,11 +83,8 @@ Ensure Node.js and npm are installed.
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/rufusmidumbi-png/medicare-pharmacy.git
 ```
-
-Replace `<repository-url>` with the actual GitHub repository URL.
-
 ### 2. Navigate to the Project Folder
 
 ```bash
@@ -247,12 +244,13 @@ medicare-pharmacy/
 
 ## Screenshots
 
-Screenshots of the application will be added to demonstrate:
+### Home Page
 
-- Home page
-- Medicine catalogue
-- Add Medicine form
-- Edit Medicine form
+![MediCare Pharmacy Home Page](screenshots/MediCareHome.png)
+
+### Medicines Page
+
+![MediCare Pharmacy Medicines Page](screenshots/MediCareMedicines.png)
 
 ## Known Limitations
 
