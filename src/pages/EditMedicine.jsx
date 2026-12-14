@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-
+import { supabase } from '../lib/supabase'
 function EditMedicine() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -22,16 +22,19 @@ function EditMedicine() {
 
     async function fetchMedicine() {
       try {
-        const response = await fetch(
-          `http://localhost:3001/medicines/${id}`,
-          { signal: controller.signal }
-        )
+        const { data, error: fetchError } = await supabase
+  .from('medicines')
+  .select('id, name, price, category, prescription')
+  .eq('id', id)
+  .single()
 
-        if (!response.ok) {
-          throw new Error('Medicine not found')
-        }
+if (fetchError) {
+  throw fetchError
+}
 
-        const data = await response.json()
+if (!data) {
+  throw new Error('Medicine not found')
+}
 
         setFormData({
           name: data.name,
@@ -85,28 +88,27 @@ function EditMedicine() {
     setSaving(true)
     setError('')
 
-    try {
-      const response = await fetch(
-        `http://localhost:3001/medicines/${id}`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: formData.name.trim(),
-            price: Number(formData.price),
-            category: formData.category.trim(),
-            prescription: formData.prescription
-          })
-        }
-      )
+  try {
+  const { data, error: updateError } = await supabase
+    .from('medicines')
+    .update({
+      name: formData.name.trim(),
+      price: Number(formData.price),
+      category: formData.category.trim(),
+      prescription: formData.prescription
+    })
+    .eq('id', id)
+    .select('id')
 
-      if (!response.ok) {
-        throw new Error('Failed to update medicine')
-      }
+  if (updateError) {
+    throw updateError
+  }
 
-      navigate('/medicines')
+  if (!data || data.length === 0) {
+    throw new Error('Medicine update was not permitted or completed')
+  }
+
+  navigate('/medicines')
     } catch (err) {
       setError(err.message)
     } finally {

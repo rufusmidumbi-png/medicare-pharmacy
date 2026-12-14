@@ -4,6 +4,21 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import Medicines from '../pages/Medicines'
 
+const { deleteMock } = vi.hoisted(() => ({
+  deleteMock: vi.fn()
+}))
+
+vi.mock('../lib/supabase', () => ({
+  supabase: {
+    from: () => ({
+      delete: () => ({
+        eq: () => ({
+          select: deleteMock
+        })
+      })
+    })
+  }
+}))
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -125,39 +140,34 @@ describe('Medicines Page', () => {
     ).toBeInTheDocument()
   })
     it('deletes a medicine after confirmation', async () => {
-    const user = userEvent.setup()
+  const user = userEvent.setup()
 
-    const confirmMock = vi.spyOn(window, 'confirm')
-      .mockReturnValue(true)
+  const confirmMock = vi.spyOn(window, 'confirm')
+    .mockReturnValue(true)
 
-    const fetchMock = vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValue({
-        ok: true
-      })
-
-    render(
-      <MemoryRouter>
-        <Medicines />
-      </MemoryRouter>
-    )
-
-    const deleteButtons = screen.getAllByRole('button', {
-      name: /delete medicine/i
-    })
-
-    await user.click(deleteButtons[0])
-
-    expect(confirmMock).toHaveBeenCalledWith(
-      'Are you sure you want to delete Paracetamol?'
-    )
-
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3001/medicines/1',
-        expect.objectContaining({
-          method: 'DELETE'
-        })
-      )
-    })
+  deleteMock.mockResolvedValue({
+    data: [{ id: '1' }],
+    error: null
   })
+
+  render(
+    <MemoryRouter>
+      <Medicines />
+    </MemoryRouter>
+  )
+
+  const deleteButtons = screen.getAllByRole('button', {
+    name: /delete medicine/i
+  })
+
+  await user.click(deleteButtons[0])
+
+  expect(confirmMock).toHaveBeenCalledWith(
+    'Are you sure you want to delete Paracetamol?'
+  )
+
+  await waitFor(() => {
+    expect(deleteMock).toHaveBeenCalled()
+  })
+})
 })

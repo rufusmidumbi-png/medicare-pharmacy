@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
 
 function useMedicines() {
   const [medicines, setMedicines] = useState([])
@@ -6,30 +7,31 @@ function useMedicines() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    const controller = new AbortController()
+    let active = true
 
     async function fetchMedicines() {
       try {
         setLoading(true)
         setError(null)
 
-        const response = await fetch(
-          'http://localhost:3001/medicines',
-          { signal: controller.signal }
-        )
+        const { data, error: fetchError } = await supabase
+          .from('medicines')
+          .select('id, name, price, category, prescription')
+          .order('id')
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch medicines')
+        if (!active) return
+
+        if (fetchError) {
+          throw fetchError
         }
 
-        const data = await response.json()
-        setMedicines(data)
+        setMedicines(data ?? [])
       } catch (err) {
-        if (err.name !== 'AbortError') {
+        if (active) {
           setError(err.message)
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (active) {
           setLoading(false)
         }
       }
@@ -37,10 +39,17 @@ function useMedicines() {
 
     fetchMedicines()
 
-    return () => controller.abort()
+    return () => {
+      active = false
+    }
   }, [])
 
-  return { medicines, setMedicines, loading, error }
+  return {
+    medicines,
+    setMedicines,
+    loading,
+    error
+  }
 }
 
 export default useMedicines

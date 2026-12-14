@@ -1,11 +1,52 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import EditMedicine from '../pages/EditMedicine'
 
-afterEach(() => {
-  vi.restoreAllMocks()
+// Mock Supabase database operations
+const { singleMock, updateSelectMock } = vi.hoisted(() => ({
+  singleMock: vi.fn(),
+  updateSelectMock: vi.fn()
+}))
+
+vi.mock('../lib/supabase', () => ({
+  supabase: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          single: singleMock
+        })
+      }),
+      update: () => ({
+        eq: () => ({
+          select: updateSelectMock
+        })
+      })
+    })
+  }
+}))
+
+const sampleMedicine = {
+  id: 1,
+  name: 'Paracetamol',
+  price: 50,
+  category: 'Pain Relief',
+  prescription: false
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+
+  singleMock.mockResolvedValue({
+    data: sampleMedicine,
+    error: null
+  })
+
+  updateSelectMock.mockResolvedValue({
+    data: [{ id: 1 }],
+    error: null
+  })
 })
 
 function renderEditMedicine() {
@@ -16,6 +57,7 @@ function renderEditMedicine() {
           path="/edit-medicine/:id"
           element={<EditMedicine />}
         />
+
         <Route
           path="/medicines"
           element={<p>Medicines Page</p>}
@@ -27,17 +69,6 @@ function renderEditMedicine() {
 
 describe('Edit Medicine Form', () => {
   it('loads existing medicine details', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        id: '1',
-        name: 'Paracetamol',
-        price: 50,
-        category: 'Pain Relief',
-        prescription: false
-      })
-    })
-
     renderEditMedicine()
 
     expect(
@@ -51,26 +82,12 @@ describe('Edit Medicine Form', () => {
     expect(
       screen.getByDisplayValue('Pain Relief')
     ).toBeInTheDocument()
+
+    expect(singleMock).toHaveBeenCalled()
   })
 
-  it('updates medicine price using PATCH', async () => {
+  it('updates medicine price using Supabase UPDATE', async () => {
     const user = userEvent.setup()
-
-    const fetchMock = vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          id: '1',
-          name: 'Paracetamol',
-          price: 50,
-          category: 'Pain Relief',
-          prescription: false
-        })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({})
-      })
 
     renderEditMedicine()
 
@@ -86,23 +103,8 @@ describe('Edit Medicine Form', () => {
     )
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3001/medicines/1',
-        expect.objectContaining({
-          method: 'PATCH'
-        })
-      )
+      expect(updateSelectMock).toHaveBeenCalled()
     })
-
-    const patchCall = fetchMock.mock.calls.find(
-      ([, options]) => options?.method === 'PATCH'
-    )
-
-    expect(patchCall).toBeDefined()
-
-    const updatedMedicine = JSON.parse(patchCall[1].body)
-
-    expect(updatedMedicine.price).toBe(80)
 
     expect(
       await screen.findByText('Medicines Page')

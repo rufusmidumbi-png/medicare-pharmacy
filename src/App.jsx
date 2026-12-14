@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Medicines from './pages/Medicines'
 import AddMedicine from './pages/AddMedicine'
 import EditMedicine from './pages/EditMedicine'
+import Login from './pages/Login'
 
 import './App.css'
 
@@ -16,10 +17,12 @@ function App() {
       </header>
 
       <nav>
-        <NavLink to="/">Home</NavLink>
-        <NavLink to="/medicines">Medicines</NavLink>
-        <NavLink to="/add-medicine">Add Medicine</NavLink>
-      </nav>
+  <NavLink to="/">Home</NavLink>
+  <NavLink to="/medicines">Medicines</NavLink>
+  <NavLink to="/add-medicine">Add Medicine</NavLink>
+  <NavLink to="/login">Admin Login</NavLink>
+</nav>
+
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -38,6 +41,8 @@ function App() {
           path="/edit-medicine/:id"
           element={<EditMedicine />}
         />
+
+<Route path="/login" element={<Login />} />
       </Routes>
 
       <footer>
