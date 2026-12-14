@@ -1,0 +1,46 @@
+{
+  "medicines": [
+    {
+      "id": "1",
+      "name": "Paracetamol",
+      "price": 50,
+      "category": "Pain Relief",
+      "prescription": false
+    },
+    {
+      "id": "2",
+      "name": "Amoxicillin",
+      "price": 350,
+      "category": "Antibiotic",
+      "prescription": true
+    },
+    {
+      "id": "3",
+      "name": "Ibuprofen",
+      "price": 120,
+      "category": "Pain Relief",
+      "prescription": false
+    },
+    {
+      "id": "4",
+      "name": "Cetirizine",
+      "price": 100,
+      "category": "Allergy Relief",
+      "prescription": false
+    },
+    {
+      "id": "5",
+      "name": "Omeprazole",
+      "price": 200,
+      "category": "Acid Reduction",
+      "prescription": true
+    },
+    {
+      "id": "6",
+      "name": "Metformin",
+      "price": 180,
+      "category": "Diabetes Management",
+      "prescription": true
+    }
+  ]
+}
