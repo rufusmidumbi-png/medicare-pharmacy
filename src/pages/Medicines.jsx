@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useMedicines from '../hooks/useMedicines'
-
+import { supabase } from '../lib/supabase'
 function Medicines() {
   const { medicines, setMedicines, loading, error } = useMedicines()
   const [search, setSearch] = useState('')
@@ -19,16 +19,19 @@ async function handleDelete(id, name) {
   setDeleteError('')
 
   try {
-    const response = await fetch(
-      `http://localhost:3001/medicines/${id}`,
-      {
-        method: 'DELETE'
-      }
-    )
+  const { data, error: deleteError } = await supabase
+  .from('medicines')
+  .delete()
+  .eq('id', id)
+  .select('id')
 
-    if (!response.ok) {
-      throw new Error('Failed to delete medicine')
-    }
+if (deleteError) {
+  throw deleteError
+}
+
+if (!data || data.length === 0) {
+  throw new Error('Medicine deletion was not permitted or completed')
+}
 
     setMedicines((current) =>
       current.filter((medicine) => medicine.id !== id)

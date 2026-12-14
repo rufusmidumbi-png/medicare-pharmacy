@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-
+import { supabase } from '../lib/supabase'
 function AddMedicine() {
   const navigate = useNavigate()
 
@@ -27,6 +27,14 @@ function AddMedicine() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+const { data: { user } } = await supabase.auth.getUser()
+
+if (!user) {
+  setError(
+    'Administrator login required. Please sign in with your administrator email and password to add medicines.'
+  )
+  return
+}
 
     if (!formData.name.trim() || !formData.category.trim() ||
         formData.price === '' || Number(formData.price) < 0) {
@@ -38,27 +46,22 @@ function AddMedicine() {
     setError('')
 
     try {
-      const response = await fetch(
-        'http://localhost:3001/medicines',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            ...formData,
-            name: formData.name.trim(),
-            category: formData.category.trim(),
-            price: Number(formData.price)
-          })
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error('Failed to add medicine')
+  const { error: insertError } = await supabase
+    .from('medicines')
+    .insert([
+      {
+        name: formData.name.trim(),
+        price: Number(formData.price),
+        category: formData.category.trim(),
+        prescription: formData.prescription
       }
+    ])
 
-      navigate('/medicines')
+  if (insertError) {
+    throw insertError
+  }
+
+  navigate('/medicines')
     } catch (err) {
       setError(err.message)
     } finally {
